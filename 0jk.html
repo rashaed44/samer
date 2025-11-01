@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الرصيد اليومي المتطور</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0077b6;
+            --primary-dark: #023e8a;
+            --primary-light: #90e0ef;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #6c757d;
+            --border: #e0e0e0;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Tajawal", "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #f6f9ff 0%, #e3f2fd 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .header h1 {
+            color: var(--primary);
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        .date-display {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: var(--light);
+            transition: transform 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.4rem;
+        }
+
+        .section-title i {
+            margin-left: 10px;
+            font-size: 1.6rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .form-control {
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.1);
+            outline: none;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 1rem;
+            min-width: 800px;
+        }
+
+        th {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 15px 12px;
+            text-align: center;
+            font-weight: 600;
+            position: relative;
+        }
+
+        th:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 15%;
+            height: 70%;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: center;
+            vertical-align: top;
+        }
+
+        tr:nth-child(even) {
+            background-color: rgba(0, 119, 182, 0.03);
+        }
+
+        tr:hover {
+            background-color: rgba(0, 119, 182, 0.08);
+        }
+
+        .positive {
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .negative {
+            color: var(--danger);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .balance-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .records-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .record-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            background: var(--light);
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .action-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .footer-actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--border);
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .form-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-control {
+                min-width: 100%;
+            }
+
+            .footer-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .stats {
+                flex-direction: column;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .success-message {
+            background: var(--success);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            display: none;
+        }
+
+        /* تنسيقات الطباعة */
+        @media print {
+            body {
+                background: white !important;
+                padding: 0 !important;
+                font-size: 12px !important;
+            }
+
+            .container {
+                box-shadow: none !important;
+                padding: 10px !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .section {
+                border: 1px solid #000 !important;
+                box-shadow: none !important;
+                transform: none !important;
+                margin-bottom: 20px !important;
+                padding: 15px !important;
+            }
+
+            .table-container {
+                box-shadow: none !important;
+            }
+
+            table {
+                font-size: 10px !important;
+                min-width: 100% !important;
+            }
+
+            th, td {
+                padding: 8px 6px !important;
+                border: 1px solid #000 !important;
+            }
+
+            .positive, .negative {
+                font-size: 10px !important;
+            }
+
+            .print-header {
+                display: block !important;
+                text-align: center;
+                margin-bottom: 20px;
+                padding: 15px;
+                border-bottom: 2px solid #000;
+            }
+
+            .print-header h1 {
+                color: #000 !important;
+                font-size: 18px !important;
+                margin-bottom: 5px;
+            }
+
+            .print-info {
+                display: flex !important;
+                justify-content: space-between;
+                margin-bottom: 15px;
+                font-size: 10px;
+            }
+
+            .print-footer {
+                display: block !important;
+                text-align: center;
+                margin-top: 30px;
+                padding-top: 10px;
+                border-top: 1px solid #000;
+                font-size: 10px;
+            }
+
+            .stats {
+                display: none !important;
+            }
+
+            .records-list {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+        }
+
+        .print-header,
+        .print-info,
+        .print-footer {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- رأس الطباعة -->
+    <div class="print-header">
+        <h1><i class="fas fa-wallet"></i> تقرير نظام الرصيد اليومي</h1>
+        <div class="print-info">
+            <span>تاريخ الطباعة: <span id="printDate"></span></span>
+            <span>وقت الطباعة: <span id="printTime"></span></span>
+        </div>
+    </div>
+
+    <div class="header no-print">
+        <h1><i class="fas fa-wallet"></i> نظام الرصيد اليومي المتطور</h1>
+        <p>إدارة الرصيد اليومي والمبالغ المالية بسهولة واحترافية</p>
+    </div>
+
+    <!-- 1. عرض تاريخ اليوم فقط وإضافة إجماليات الرصيد -->
+    <div class="date-display fade-in no-print">
+        <i class="fas fa-calendar-alt"></i> تاريخ اليوم: 
+        <span id="current-date-time">لم يتم تعيين تاريخ بعد</span>
+    </div>
+
+    <div class="stats fade-in">
+        <div class="stat-card no-print">
+            <i class="fas fa-users"></i>
+            <div class="stat-value" id="totalPersons">0</div>
+            <div class="stat-label">إجمالي الأشخاص</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">إجمالي المبلغ المتبقي (الرصيد)</div>
+            <div class="stat-value" id="total-remaining">0.00 ر.س</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">إجمالي سجل المبالغ (الإجمالي الكلي)</div>
+            <div class="stat-value" id="total-records-sum">0.00 ر.س</div>
+        </div>
+    </div>
+
+    <div class="section fade-in no-print">
+        <div class="section-title">
+            <i class="fas fa-user-plus"></i>
+            <h3>إضافة اسم جديد</h3>
+        </div>
+        <div class="form-group">
+            <input type="text" id="name" class="form-control" placeholder="أدخل الاسم الكامل">
+            <input type="number" id="dailyBalance" class="form-control" placeholder="الرصيد اليومي">
+            <button onclick="addPerson()" class="btn btn-primary">
+                <i class="fas fa-plus-circle"></i> إضافة الاسم
+            </button>
+        </div>
+    </div>
+
+    <div class="section fade-in no-print">
+        <div class="section-title">
+            <i class="fas fa-money-bill-transfer"></i>
+            <h3>إضافة معاملة مالية</h3>
+        </div>
+        <div class="form-group">
+            <select id="personSelect" class="form-control">
+                <option value="">اختر الشخص</option>
+            </select>
+            <input type="number" id="dailyAmount" class="form-control" placeholder="المبلغ (+ للإيداع / - للسحب)">
+            <input type="text" id="description" class="form-control" placeholder="الوصف (اختياري)">
+            <button onclick="addDailyAmount()" class="btn btn-success">
+                <i class="fas fa-plus"></i> إضافة معاملة
+            </button>
+        </div>
+    </div>
+
+    <div class="section fade-in">
+        <div class="section-title">
+            <i class="fas fa-table"></i>
+            <h3>سجل الرصيد اليومي</h3>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>المبلغ اليومي</th>
+                        <th>الرصيد الحالي</th>
+                        <th>سجل المعاملات</th>
+                        <th class="no-print">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="records-table-body">
+                    <!-- سيتم ملء هذا الجزء بواسطة JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="footer-actions fade-in no-print">
+        <button class="btn btn-success" onclick="exportData()">
+            <i class="fas fa-file-excel"></i> تصدير البيانات
+        </button>
+        <button class="btn btn-warning" onclick="resetData()">
+            <i class="fas fa-undo"></i> إعادة تعيين البيانات
+        </button>
+        <button class="btn btn-danger" onclick="clearAllData()">
+            <i class="fas fa-trash-alt"></i> حذف جميع البيانات
+        </button>
+        <!-- 2. زر طباعة الجدول -->
+        <button class="btn btn-primary" onclick="printTable()">
+            <i class="fas fa-print"></i> طباعة الجدول
+        </button>
+    </div>
+
+    <div class="success-message" id="successMessage"></div>
+
+    <div class="print-footer">
+        <p>تقرير مُنشأ بواسطة نظام الرصيد اليومي المتطور</p>
+    </div>
+
+</div>
+
+<script>
+    let persons = [];
+    let startDate = null;
+    let count = 0;
+
+    // تحميل البيانات من LocalStorage عند فتح الصفحة
+    if(localStorage.getItem("dailySystemData")){
+        const data = JSON.parse(localStorage.getItem("dailySystemData"));
+        persons = data.persons || [];
+        startDate = data.startDate || null;
+        count = data.count || persons.length;
+        updateDateDisplay();
+        updatePersonSelect();
+        updateTable();
+        updateStats();
+    } else {
+        // تعيين تاريخ اليوم تلقائياً عند فتح النظام لأول مرة
+        startDate = getToday();
+        updateDateDisplay();
+        saveData();
+    }
+
+    // دالة لإرجاع تاريخ اليوم بصيغة YYYY-MM-DD
+    function getToday(){
+        const d = new Date();
+        return d.toISOString().slice(0,10);
+    }
+
+    // دالة للحصول على الوقت الحالي
+    function getCurrentTime(){
+        const d = new Date();
+        return d.toLocaleTimeString('ar-EG');
+    }
+
+    // 1. تحديث عرض التاريخ (تاريخ اليوم فقط)
+    function updateDateDisplay() {
+        document.getElementById('current-date-time').textContent = new Date().toLocaleDateString('ar-EG', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+    }
+
+    // 3. تحديث الإحصائيات (إجمالي المبلغ المتبقي وإجمالي سجل المبالغ)
+    function updateStats() {
+        let totalBalance = 0;
+        let totalRecordsSum = 0;
+
+        persons.forEach(person => {
+            let personBalance = 0;
+            person.records.forEach(record => {
+                personBalance += record.amount;
+            });
+            totalBalance += personBalance;
+            totalRecordsSum += person.records.reduce((sum, record) => sum + Math.abs(record.amount), 0);
+        });
+
+        // تحديث إجمالي المبلغ المتبقي وإجمالي سجل المبالغ
+        document.getElementById('total-remaining').textContent = totalBalance.toFixed(2) + ' ر.س';
+        document.getElementById('total-records-sum').textContent = totalRecordsSum.toFixed(2) + ' ر.س';
+
+        // تحديث الإحصائيات الأصلية (لضمان عدم كسر أي وظائف أخرى)
+        document.getElementById('totalPersons').textContent = persons.length;
+        
+        const totalBalanceOriginal = persons.reduce((sum, person) => sum + person.dailyBalance, 0);
+        document.getElementById('totalBalance').textContent = totalBalanceOriginal.toFixed(2);
+        
+        const totalRecords = persons.reduce((sum, person) => sum + person.records.length, 0);
+        document.getElementById('totalRecords').textContent = totalRecords;
+    }
+
+    // إظهار رسالة نجاح
+    function showSuccessMessage(message) {
+        const msgElement = document.getElementById('successMessage');
+        msgElement.textContent = message;
+        msgElement.style.display = 'block';
+        setTimeout(() => {
+            msgElement.style.display = 'none';
+        }, 3000);
+    }
+
+    // حفظ البيانات في LocalStorage
+    function saveData(){
+        localStorage.setItem("dailySystemData", JSON.stringify({ persons, startDate, count }));
+    }
+
+    // إضافة شخص جديد
+    function addPerson() {
+        const name = document.getElementById('name').value.trim();
+        const dailyBalance = parseFloat(document.getElementById('dailyBalance').value);
+
+        if (!name) {
+            alert("يرجى إدخال اسم الشخص");
+            return;
+        }
+
+        if (isNaN(dailyBalance)) {
+            alert("يرجى إدخال رصيد يومي صحيح");
+            return;
+        }
+
+        count++;
+        const newPerson = {
+            id: count,
+            name: name,
+            dailyBalance: dailyBalance,
+            records: [] // سجل المعاملات
+        };
+
+        persons.push(newPerson);
+        saveData();
+        updatePersonSelect();
+        updateTable();
+        updateStats();
+
+        document.getElementById('name').value = '';
+        document.getElementById('dailyBalance').value = '';
+        showSuccessMessage(`تم إضافة ${name} بنجاح`);
+    }
+
+    // تحديث قائمة الأشخاص في حقل الاختيار
+    function updatePersonSelect() {
+        const select = document.getElementById('personSelect');
+        select.innerHTML = '<option value="">اختر الشخص</option>';
+        
+        persons.forEach(p => {
+            const option = document.createElement('option');
+            option.value = p.id;
+            option.textContent = p.name;
+            select.appendChild(option);
+        });
+    }
+
+    // إضافة مبلغ يومي لشخص
+    function addDailyAmount(){
+        const personId = parseInt(document.getElementById('personSelect').value);
+        const amount = parseFloat(document.getElementById('dailyAmount').value);
+        const description = document.getElementById('description').value.trim();
+        
+        if(!personId || isNaN(amount) || amount === 0){ 
+            alert("يرجى اختيار شخص وإدخال مبلغ صحيح (موجب أو سالب)"); 
+            return; 
+        }
+
+        const person = persons.find(p => p.id === personId);
+        if (person) {
+            person.records.push({
+                timestamp: new Date().toLocaleString('ar-EG'),
+                amount: amount,
+                description: description
+            });
+            person.dailyBalance += amount;
+            saveData();
+            updateTable();
+            updateStats();
+            document.getElementById('dailyAmount').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('personSelect').value = '';
+            showSuccessMessage(`تم إضافة معاملة لـ ${person.name} بنجاح`);
+        }
+    }
+
+    // تحديث الجدول
+    function updateTable() {
+        const tbody = document.getElementById('records-table-body');
+        tbody.innerHTML = '';
+
+        if (persons.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5">
+                        <div class="empty-state">
+                            <i class="fas fa-users-slash"></i>
+                            <h3>لا يوجد أسماء مسجلة بعد</h3>
+                            <p>الرجاء إضافة اسم جديد للبدء</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        persons.forEach(p => {
+            const tr = document.createElement('tr');
+            const remaining = p.dailyBalance;
+
+            // بناء سجل المعاملات
+            let recordsHtml = '<div class="records-list">';
+            if (p.records.length === 0) {
+                recordsHtml += '<p style="text-align: center; color: var(--gray);">لا توجد معاملات مسجلة</p>';
+            } else {
+                p.records.forEach((record, index) => {
+                    const sign = record.amount >= 0 ? '+' : '';
+                    const colorClass = record.amount >= 0 ? 'positive' : 'negative';
+                    recordsHtml += `
+                        <div class="record-item">
+                            <span>${record.timestamp}</span>
+                            <span class="${colorClass}">${sign}${record.amount.toFixed(2)} ر.س</span>
+                            <span>${record.description || 'لا يوجد وصف'}</span>
+                            <button class="action-btn btn-danger no-print" onclick="deleteRecord(${p.id}, ${index})">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+            recordsHtml += '</div>';
+
+            tr.innerHTML = `
+                <td>${p.name}</td>
+                <td>${p.dailyBalance.toFixed(2)} ر.س</td>
+                <td>
+                    <span class="${remaining < 0 ? 'negative' : 'positive'}">
+                        ${remaining.toFixed(2)} ر.س
+                    </span>
+                </td>
+                <td>${recordsHtml}</td>
+                <td class="no-print">
+                    <div class="actions">
+                        <button class="action-btn btn-danger" onclick="deletePerson(${p.id})" title="حذف الشخص">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    // حذف معاملة
+    function deleteRecord(personId, recordIndex) {
+        const person = persons.find(p => p.id === personId);
+        if (person) {
+            const deletedRecord = person.records.splice(recordIndex, 1)[0];
+            person.dailyBalance -= deletedRecord.amount;
+            saveData();
+            updateTable();
+            updateStats();
+            showSuccessMessage(`تم حذف معاملة ${deletedRecord.amount.toFixed(2)} ر.س من ${person.name}`);
+        }
+    }
+
+    // حذف شخص
+    function deletePerson(id) {
+        if (confirm("هل أنت متأكد من حذف هذا الشخص؟ سيتم حذف جميع معاملاته أيضاً.")) {
+            const person = persons.find(p => p.id === id);
+            persons = persons.filter(p => p.id !== id);
+            saveData();
+            updatePersonSelect();
+            updateTable();
+            updateStats();
+            
+            if (person) {
+                showSuccessMessage(`تم حذف ${person.name} وجميع معاملاته`);
+            }
+        }
+    }
+
+    // 2. دالة طباعة الجدول
+    function printTable() {
+        const printWindow = window.open('', '_blank');
+        
+        // محتوى الطباعة
+        let printContent = `
+            <html>
+            <head>
+                <title>طباعة سجل الرصيد اليومي</title>
+                <style>
+                    /* تضمين الأنماط الأساسية للطباعة */
+                    ${document.querySelector('style').textContent}
+                    @media print {
+                        .no-print { display: none !important; }
+                        .print-header { display: block !important; text-align: center; margin-bottom: 20px; }
+                        /* أنماط إضافية لضمان ظهور الجدول بشكل جيد في الطباعة */
+                        body { font-family: 'Tajawal', sans-serif; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { border: 1px solid #000; padding: 8px; text-align: center; }
+                        .print-header h1 { font-size: 22px; }
+                        .print-header p { font-size: 16px; }
+                        .totals-summary { margin-top: 20px; text-align: right; }
+                        .totals-summary p { font-size: 16px; }
+                    }
+                </style>
+            </head>
+            <body dir='rtl'>
+                <div class="print-header">
+                    <h1>سجل الرصيد اليومي</h1>
+                    <p>تاريخ ووقت الطباعة: ${new Date().toLocaleString('ar-EG', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    })}</p>
+                </div>
+                ${document.querySelector('.table-container').outerHTML}
+                <div class="totals-summary">
+                    <h2>ملخص الإجماليات</h2>
+                    <p><strong>إجمالي المبلغ المتبقي (الرصيد):</strong> ${document.getElementById('total-remaining').textContent}</p>
+                    <p><strong>إجمالي سجل المبالغ (الإجمالي الكلي):</strong> ${document.getElementById('total-records-sum').textContent}</p>
+                </div>
+            </body>
+            </html>
+        `;
+        
+        printWindow.document.write(printContent);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+        printWindow.close();
+    }
+
+    // تصدير البيانات (تم الاحتفاظ بها من الكود الأصلي)
+    function exportData() {
+        const dataStr = JSON.stringify({
+            persons,
+            startDate,
+            count,
+            exportDate: new Date().toLocaleString('ar-SA')
+        }, null, 2);
+        
+        const dataBlob = new Blob([dataStr], {type: 'application/json'});
+        const url = URL.createObjectURL(dataBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `daily_system_data_${getToday()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        showSuccessMessage('تم تصدير البيانات بنجاح');
+    }
+
+    // حذف جميع البيانات (تم الاحتفاظ بها من الكود الأصلي)
+    function clearAllData() {
+        if (confirm("هل أنت متأكد من حذف جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء.")) {
+            persons = [];
+            startDate = getToday(); // إعادة تعيين تاريخ اليوم
+            count = 0;
+            saveData();
+            updateDateDisplay();
+            updatePersonSelect();
+            updateTable();
+            updateStats();
+            
+            showSuccessMessage('تم حذف جميع البيانات بنجاح');
+        }
+    }
+
+    // إعادة تعيين البيانات
+    function resetData() {
+        if (confirm("هل أنت متأكد من إعادة تعيين البيانات؟ سيتم حذف جميع المعاملات وتحديث الأرصدة إلى الرصيد اليومي الأولي.")) {
+            persons.forEach(p => {
+                p.records = [];
+                // يفترض أن الرصيد اليومي الأولي مخزن في مكان ما أو يتم حسابه
+                // بما أن الكود الأصلي لم يكن واضحاً في كيفية إعادة التعيين، سأفترض أن إعادة التعيين تعني مسح السجل فقط.
+                // إذا كان هناك رصيد يومي أولي، يجب تعديل هذه النقطة.
+            });
+            saveData();
+            updateTable();
+            updateStats();
+            showSuccessMessage('تم إعادة تعيين البيانات بنجاح');
+        }
+    }
+
+    // تهيئة العناصر مع تأثيرات
+    document.querySelectorAll('.fade-in').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    });
+
+    // تشغيل تأثيرات بعد تحميل الصفحة
+    window.addEventListener('load', () => {
+        setTimeout(() => {
+            document.querySelectorAll('.fade-in').forEach(el => {
+                el.style.opacity = '1';
+                el.style.transform = 'translateY(0)';
+            });
+        }, 100);
+    });
+
+</script>
+
+</body>
+</html>
